@@ -1,5 +1,9 @@
 # نصب تیسکورد
 
+[انتخاب روش نصب](https://tiscordrust.github.io/#/fa/host) · [وب مستقل](https://tiscordrust.github.io/#/fa/split) · [مدیریت ریجن](https://tiscordrust.github.io/#/fa/voice) · [بکاپ و بازیابی](https://tiscordrust.github.io/#/fa/care)
+
+![نمونهٔ اختصاص کانال به نود فرانکفورت](https://raw.githubusercontent.com/TiscordRust/docs/main/screenshots/channel-routing.png)
+
 روی یک VPS لینوکسی تازه با IPv4 عمومی، Bash، curl و دسترسی sudo شروع کن. Docker و افزونهٔ Compose نسخهٔ ۲ لازم‌اند. نصاب روی سیستم‌های دارای apt برای نصب بسته‌های لازم تلاش می‌کند. در فایروال سرور و ارائه‌دهنده TCP روی 80 و 443 را باز کن. هر جا LiveKit اجرا می‌شود TCP روی 7881 و UDP روی 3478، از 40000 تا 40999 و از 50000 تا 50100 هم لازم‌اند. پورت‌های 8080 و 7880 را عمومی نکن.
 
 ~~~sh

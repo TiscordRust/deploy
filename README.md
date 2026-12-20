@@ -2,7 +2,11 @@
 
 One installer for fresh Linux hosts. The default **EZ Mode** runs chat, SQLite storage, uploads, web, LiveKit, TURN and HTTPS on one machine. The music bot is optional and installed separately.
 
-[راهنمای فارسی نصب](README.fa.md) · [Server](https://github.com/TiscordRust/server) · [Web and desktop](https://github.com/TiscordRust/client) · [Voice hosts](https://github.com/TiscordRust/media-node)
+[راهنمای فارسی نصب](README.fa.md) · [Server](https://github.com/TiscordRust/server) · [Web and desktop](https://github.com/TiscordRust/client) · [Media nodes](https://github.com/TiscordRust/media-node)
+
+[Compare layouts](https://tiscordrust.github.io/#/en/host) · [Separate web](https://tiscordrust.github.io/#/en/split) · [Regional setup](https://tiscordrust.github.io/#/en/voice) · [Backup and recovery](https://tiscordrust.github.io/#/en/care)
+
+![An example channel pinned to one regional node](https://raw.githubusercontent.com/TiscordRust/docs/main/screenshots/channel-routing.png)
 
 ## Regional calls
 
