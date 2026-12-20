@@ -1,12 +1,16 @@
 # Tiscord Deploy
 
-One installer for fresh Linux hosts. The default **EZ Mode** runs chat, SQLite storage, uploads, web, LiveKit, the RustDesk screen relay and HTTPS on one machine. The music bot is optional and installed separately.
+One installer for fresh Linux hosts. The default **EZ Mode** runs chat, SQLite storage, uploads, web, LiveKit, TURN and HTTPS on one machine. The music bot is optional and installed separately.
 
-[راهنمای فارسی نصب](README.fa.md) · [Server](https://github.com/TiscordRust/server) · [Web and desktop](https://github.com/TiscordRust/client) · [Voice hosts](https://github.com/TiscordRust/livekit)
+[راهنمای فارسی نصب](README.fa.md) · [Server](https://github.com/TiscordRust/server) · [Web and desktop](https://github.com/TiscordRust/client) · [Voice hosts](https://github.com/TiscordRust/media-node)
+
+## Regional calls
+
+Upgrade clients before Core so they can publish screen tracks to LiveKit. Microphone, camera, screen video and system audio all follow the selected channel region. Core issues grants and handles webhooks. Users choose Watch to receive a screen and its sound. New installations include UDP TURN on each media host. Older installations retain their existing Compose and firewall settings until migrated.
 
 ## Start on a fresh machine
 
-Use Bash, curl, sudo, a public IPv4 and Docker with the Compose v2 plugin. On apt systems the installer attempts to install missing packages. Use a fresh Ubuntu VPS with 80/443 free. Allow TCP 80/443, plus TCP 7881 and UDP 50000–50100 on machines running LiveKit. Keep 8080, 7880 and 21119 private. Configure provider and host firewalls yourself.
+Use Bash, curl, sudo, a public IPv4 and Docker with the Compose v2 plugin. On apt systems the installer attempts to install missing packages. Use a fresh Ubuntu VPS with 80/443 free. Allow TCP 80/443, plus TCP 7881 and UDP 3478, 40000–40999 and 50000–50100 on machines running LiveKit. Keep 8080 and 7880 private. Configure provider and host firewalls yourself.
 
 ~~~sh
 curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo bash
@@ -17,9 +21,9 @@ Press Enter for EZ, leave the hostname blank for automatic sslip.io names or poi
 | Mode | On this host | Inputs |
 | --- | --- | --- |
 | 1 · ez | All services | TISCORD_DOMAIN, TISCORD_ADMIN_USER (optional) |
-| 2 · core | API, database, admin, relay and TLS | Set TISCORD_LOCAL_WEB and TISCORD_LOCAL_VOICE independently to 0 or 1. Set TISCORD_WEB_ORIGIN for remote web. |
+| 2 · core | API, database, admin and TLS | Set TISCORD_LOCAL_WEB and TISCORD_LOCAL_VOICE independently to 0 or 1. Set TISCORD_WEB_ORIGIN for remote web. |
 | 3 · web | Static browser bundle and TLS | WEB_DOMAIN and TISCORD_PRIMARY_URL |
-| 4 · voice | LiveKit and TLS | LIVEKIT_DOMAIN and TISCORD_PRIMARY_URL |
+| 4 · media-node (voice) | LiveKit, TURN and TLS | LIVEKIT_DOMAIN and TISCORD_PRIMARY_URL |
 
 For automation set TISCORD_MODE to the mode name and TISCORD_YES=1. Use distinct hostnames. The installer fetches revision-pinned templates, never a full application checkout. Application images follow main. New installations refuse to overwrite existing Tiscord directories.
 
@@ -33,7 +37,7 @@ sudo TISCORD_YES=1 TISCORD_MODE=web WEB_DOMAIN=app.example.org TISCORD_PRIMARY_U
 sudo TISCORD_YES=1 TISCORD_MODE=voice LIVEKIT_DOMAIN=voice.example.org TISCORD_PRIMARY_URL=https://api.example.org bash install.sh
 ~~~
 
-Web installation checks CORS before starting. Use the API URL in desktop and open /admin/ on the API. On the voice host read the pairing fields privately with `sudo /opt/tiscord-livekit/manage credentials`. Register the default under Voice & LiveKit and restart the API, or add unique regional endpoints under Nodes & Voice. Never put voice keys on web hosts. See [voice operations](https://github.com/TiscordRust/livekit).
+Web installation checks CORS before starting. Use the API URL in desktop and open /admin/ on the API. On the voice host read the pairing fields privately with `sudo /opt/tiscord-livekit/manage credentials`. Register the default under Voice & LiveKit and restart the API, or add unique regional endpoints under Nodes & Voice. Never put voice keys on web hosts. See [voice operations](https://github.com/TiscordRust/media-node).
 
 ## Maintenance and migration
 

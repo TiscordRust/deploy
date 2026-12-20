@@ -2,9 +2,9 @@
 # Tiscord EZ Mode. Run on a fresh Linux host. See README.md for upgrade paths.
 set -Eeuo pipefail
 umask 077
-SERVER_REV=bbf74a7033e4a4c3b36c75a7db38b80daa6a57c3
-CLIENT_REV=1a791e0bbb18bb3c8c0394de23be7da14d59700a
-VOICE_REV=332fbc93e411fa0c3b0f0ac71647da01a803c9d0
+SERVER_REV=17ae76f193b06deee6574ca6bf8e0a07012c0ee5
+CLIENT_REV=8202a9b2b5a928916dcf30991432d49212642b3e
+VOICE_REV=6d91e005e270ffe61011b9b73bfc88a8422a32f2
 die() { printf 'Tiscord: %s\n' "$*" >&2; exit 1; }
 
 ask() {
@@ -100,7 +100,7 @@ check_stack() {
   fi
   echo "Desktop: $api | Admin: $api/admin/"
   echo 'Owner login: sudo /opt/tiscord-deploy/manage credentials (private terminal only).'
-  echo 'Invite a second account on another network. Join one voice channel and verify audio both ways.'
+  echo 'Invite a second account on another network. Join one voice channel and verify audio, camera and Watch with shared audio.'
   echo 'Back up before changes: sudo /opt/tiscord-deploy/manage backup'
 }
 
@@ -233,7 +233,7 @@ TISCORD_WEB_IMAGE=ghcr.io/tiscordrust/client-web:main
 EOF
   echo "API: https://$host | TCP 80/443"
   if [[ "$voice" == 1 ]]; then
-    echo "Voice: $lk | TCP 7881 and UDP ${LIVEKIT_UDP_START:-50000}-$((${LIVEKIT_UDP_START:-50000}+100))"
+    echo "Voice: $lk | TCP 7881 and UDP 3478, 40000-40999 and ${LIVEKIT_UDP_START:-50000}-$((${LIVEKIT_UDP_START:-50000}+100))"
   fi
 }
 
@@ -259,23 +259,23 @@ EOF
 main() {
   local choice layout stage render=0 dest=/opt/tiscord-deploy helper
   case "${1:-}" in
-    --plan) echo '1 EZ: API, database, web, local LiveKit, hbbr, HTTPS
-2 Core: API, database, hbbr, HTTPS and optional local web and voice
+    --plan) echo '1 EZ: API, database, web, local LiveKit, HTTPS
+2 Core: API, database, HTTPS and optional local web and voice
 3 Web: browser bundle and HTTPS
-4 Voice: dedicated LiveKit and HTTPS'; return ;;
+4 Media node: dedicated LiveKit, TURN and HTTPS'; return ;;
     --render)
       [[ $# == 2 && -d "$2" && -z "$(ls -A "$2")" ]] || die 'Use an empty staging directory.'
       render=1; stage="$2" ;;
     "") [[ $EUID == 0 && "$(uname -s)" == Linux ]] || die 'Run with sudo on Linux.' ;;
     *) die 'Usage: install.sh [--plan | --render EMPTY_DIR]' ;;
   esac
-  echo '1) EZ Mode (all in one)   2) Core   3) Web only   4) Voice only'
+  echo '1) EZ Mode (all in one)   2) Core   3) Web only   4) Media node'
   choice="${TISCORD_MODE:-$(ask 'What should run here?' 1)}"
   case "$choice" in
     1|ez) layout=ez ;;
     2|core) layout=core ;;
     3|web) layout=web ;;
-    4|voice) layout=voice ;;
+    4|voice|media-node) layout=voice ;;
     *) die 'Choose ez, core, web or voice.' ;;
   esac
   if (( !render )); then
@@ -285,7 +285,7 @@ main() {
     stage=$(mktemp -d /opt/.tiscord-install.XXXXXXXX)
   fi
   helper=$(mktemp)
-  fetch livekit "$VOICE_REV" install.sh "$helper"
+  fetch media-node "$VOICE_REV" install.sh "$helper"
   # shellcheck disable=SC1090
   source "$helper"
   rm -f "$helper"

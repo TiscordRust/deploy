@@ -13,10 +13,10 @@ for mode in ez core core-web core-voice web voice; do
     mkdir "$workspace/$mode"
     export TISCORD_MODE="${mode%%-*}"
     case "$mode" in
-      ez) expected='caddy hbbr livekit tiscord web' ;;
-      core) expected='caddy hbbr tiscord' ;;
-      core-web) export TISCORD_LOCAL_WEB=1; expected='caddy hbbr tiscord web' ;;
-      core-voice) export TISCORD_LOCAL_VOICE=1; expected='caddy hbbr livekit tiscord' ;;
+      ez) expected='caddy livekit tiscord web' ;;
+      core) expected='caddy tiscord' ;;
+      core-web) export TISCORD_LOCAL_WEB=1; expected='caddy tiscord web' ;;
+      core-voice) export TISCORD_LOCAL_VOICE=1; expected='caddy livekit tiscord' ;;
       web) expected='caddy web' ;;
       voice) expected='caddy livekit' ;;
     esac
@@ -33,6 +33,7 @@ for mode in ez core core-web core-voice web voice; do
     fi
     if [[ "$mode" == ez || "$mode" == core-voice ]]; then
       grep -Fq 'http://127.0.0.1:8080/api/livekit/webhook' livekit.generated.yaml
+      grep -Fq 'udp_port: 3478' livekit.generated.yaml
       compose config --format json | python3 -c '
 import sys,json
 services=json.load(sys.stdin)["services"]
@@ -51,7 +52,7 @@ if [[ "${RUN_DOCKER:-}" == 1 ]]; then
   cd "$workspace/ez"
   export COMPOSE_PROJECT_NAME="tiscord-ci-$RANDOM"
   compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile
-  compose up --no-build -d hbbr livekit web tiscord
+  compose up --no-build -d livekit web tiscord
   curl -fsS --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/readyz
   curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/ | grep -F 'name="tiscord-api"' >/dev/null
   curl -fsS --retry 25 --retry-all-errors --retry-delay 2 http://127.0.0.1:7880/ >/dev/null || { compose logs --tail 15 livekit; exit 1; }
