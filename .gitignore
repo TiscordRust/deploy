@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+*.generated.yaml
+*.tar.gz
+*.tmp
+credentials*

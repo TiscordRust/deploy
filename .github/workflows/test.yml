@@ -1,0 +1,13 @@
+name: Deployment matrix
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: shellcheck install.sh tests/check.sh
+      - run: RUN_DOCKER=1 bash tests/check.sh
