@@ -54,7 +54,7 @@ if [[ "${RUN_DOCKER:-}" == 1 ]]; then
   compose up --no-build -d hbbr livekit web tiscord
   curl -fsS --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/readyz
   curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/ | grep -F 'name="tiscord-api"' >/dev/null
-  curl -fsS http://127.0.0.1:7880/ >/dev/null
+  curl -fsS --retry 25 --retry-all-errors --retry-delay 2 http://127.0.0.1:7880/ >/dev/null || { compose logs --tail 15 livekit; exit 1; }
   login() {
     python3 -c '
 import json,urllib.request
