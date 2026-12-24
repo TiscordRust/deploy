@@ -11,16 +11,18 @@ export TISCORD_PRIMARY_URL=https://chat.example.org LIVEKIT_DOMAIN=voice.example
 for mode in ez core core-web core-voice web voice; do
   (
     mkdir "$workspace/$mode"
-    export TISCORD_MODE="${mode%%-*}"
     case "$mode" in
       ez) expected='caddy livekit tiscord web' ;;
       core) expected='caddy tiscord' ;;
-      core-web) export TISCORD_LOCAL_WEB=1; expected='caddy tiscord web' ;;
-      core-voice) export TISCORD_LOCAL_VOICE=1; expected='caddy livekit tiscord' ;;
+      core-web) expected='caddy tiscord web' ;;
+      core-voice) expected='caddy livekit tiscord' ;;
       web) expected='caddy web' ;;
       voice) expected='caddy livekit' ;;
     esac
-    bash install.sh --render "$workspace/$mode" > "$workspace/$mode.log"
+    TISCORD_MODE="${mode%%-*}" \
+      TISCORD_LOCAL_WEB=$([[ "$mode" == core-web ]] && echo 1 || echo 0) \
+      TISCORD_LOCAL_VOICE=$([[ "$mode" == core-voice ]] && echo 1 || echo 0) \
+      bash install.sh --render "$workspace/$mode" > "$workspace/$mode.log"
     cd "$workspace/$mode"
     bash -n manage
     [[ $(stat -c %a .env) == 600 ]]
@@ -48,6 +50,66 @@ assert any(v["source"].endswith("/Caddyfile.voice") for v in services["caddy"]["
   )
 done
 if bash install.sh --render "$workspace/ez" 2>/dev/null; then exit 1; fi
+if bash install.sh --unknown-flag 2>/dev/null; then exit 1; fi
+bash install.sh --help | grep -Fq -- '--iran'
+bash install.sh --plan | grep -Fq 'EZ:'
+
+# Verify --iran --render works without touching system files
+mkdir "$workspace/iran-render"
+TISCORD_MODE=ez bash install.sh --iran --render "$workspace/iran-render" > "$workspace/iran-render.log"
+bash -n "$workspace/iran-render/manage"
+[[ $(stat -c %a "$workspace/iran-render/.env") == 600 ]]
+
+# Unit-test mirror helper functions against temporary files
+(
+  # shellcheck disable=SC1091
+  source ./install.sh
+  [[ $(normalize_mirror_url "docker.arvancloud.ir/") == "https://docker.arvancloud.ir" ]]
+  [[ $(normalize_mirror_url "https://focker.ir/") == "https://focker.ir" ]]
+  [[ $(ms_from_seconds "0.0846") == 85 ]]
+
+  # DEB822 ubuntu.sources update (with & without security repo)
+  cat > "$workspace/ubuntu.sources" <<'EOF'
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble noble-updates
+
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+EOF
+  apply_ubuntu_mirror_file mirror.arvancloud.ir 0 "$workspace/ubuntu.sources"
+  grep -Fq 'URIs: http://mirror.arvancloud.ir/ubuntu/' "$workspace/ubuntu.sources"
+  grep -Fq 'URIs: http://security.ubuntu.com/ubuntu/' "$workspace/ubuntu.sources"
+  [[ $(stat -c %a "$workspace/ubuntu.sources") == 644 ]]
+  apply_ubuntu_mirror_file mirror.iranserver.com 1 "$workspace/ubuntu.sources"
+  [[ $(grep -c 'URIs: http://mirror.iranserver.com/ubuntu/' "$workspace/ubuntu.sources") == 2 ]]
+
+  # Legacy sources.list update (keeps third-party repos and ports.ubuntu.com untouched)
+  cat > "$workspace/sources.list" <<'EOF'
+deb http://de.archive.ubuntu.com/ubuntu/ jammy main restricted
+deb http://security.ubuntu.com/ubuntu jammy-security main
+deb http://ports.ubuntu.com/ubuntu-ports jammy main
+deb https://download.docker.com/linux/ubuntu jammy stable
+EOF
+  apply_ubuntu_mirror_file ubuntu.shatel.ir 1 "$workspace/sources.list"
+  [[ $(grep -c 'http://ubuntu.shatel.ir/ubuntu/' "$workspace/sources.list") == 2 ]]
+  grep -Fq 'http://ports.ubuntu.com/ubuntu-ports' "$workspace/sources.list"
+  grep -Fq 'https://download.docker.com/linux/ubuntu' "$workspace/sources.list"
+  [[ $(stat -c %a "$workspace/sources.list") == 644 ]]
+
+  # Docker daemon.json merge preserves existing keys & deduplicates mirrors
+  printf '{"log-driver":"local","registry-mirrors":["https://old.example"]}\n' > "$workspace/daemon.json"
+  write_docker_daemon_json "https://docker.arvancloud.ir https://docker-mirror.liara.ir" "$workspace/daemon.json"
+  [[ $(stat -c %a "$workspace/daemon.json") == 644 ]]
+  python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert d["log-driver"] == "local"
+assert d["registry-mirrors"] == ["https://docker.arvancloud.ir", "https://docker-mirror.liara.ir", "https://old.example"]
+' "$workspace/daemon.json"
+  echo "mirror helpers passed"
+)
 if [[ "${RUN_DOCKER:-}" == 1 ]]; then
   cd "$workspace/ez"
   export COMPOSE_PROJECT_NAME="tiscord-ci-$RANDOM"

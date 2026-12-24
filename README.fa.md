@@ -10,6 +10,25 @@
 curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo bash
 ~~~
 
+### حالت ایران (انتخاب خودکار سریع‌ترین میرور اوبونتو و داکر)
+
+اگر نصب را روی سرور ایران انجام می‌دهی، می‌توانی از `--iran` یا `TISCORD_IRAN=1` استفاده کنی (یا در نصب تعاملی به سؤال مربوط به سرور ایران پاسخ `y` بدهی) تا نصاب به‌صورت موازی بهترین و سریع‌ترین میرورها را پیدا و تنظیم کند:
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo TISCORD_IRAN=1 bash
+~~~
+
+برای اینکه فقط میرورهای اوبونتو و داکر بررسی و تنظیم شوند (بدون نصب مجدد تیسکورد):
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo bash -s -- --mirrors-only
+~~~
+
+- **میرور اوبونتو (apt):** به‌جای صرفاً ping، فایل واقعی `dists/<codename>/Release` را با HTTP از هر میرور تست می‌کند، وجود ریپازیتوری security را بررسی می‌کند، از فایل فعلی نسخهٔ پشتیبان (`.tiscord.bak`) می‌گیرد و اگر `apt-get update` با اولی خطا بدهد، خودکار بعدی‌ها را امتحان می‌کند (سازگار با `ubuntu.sources` و `sources.list`؛ روی معماری ARM تغییری نمی‌دهد).
+- **میرور داکر هاب:** اندپوینت `/v2/` هر میرور را بررسی می‌کند (پاسخ‌های 200/401 معتبر و رد صفحات HTML یا خطا)، ۳ میرور سریع‌تر را با حفظ تنظیمات قبلی در `/etc/docker/daemon.json` اضافه می‌کند و در صورت خطای ری‌استارت داکر خودکار به تنظیمات قبلی برمی‌گردد.
+- در صورت نیاز می‌توانی فهرست میرورها را با متغیرهای `TISCORD_UBUNTU_MIRRORS` و `TISCORD_DOCKER_MIRRORS` سفارشی کنی.
+- `registry-mirrors` برای ایمیج‌های Docker Hub (`caddy`، `livekit` و `alpine`) اعمال می‌شود. ایمیج‌های اصلی تیسکورد روی `ghcr.io` مستقیم دریافت می‌شوند و با `TISCORD_IMAGE` / `TISCORD_WEB_IMAGE` قابل تغییرند.
+
 | انتخاب | کاربرد |
 | --- | --- |
 | ۱. EZ Mode | همه‌چیز روی یک ماشین |

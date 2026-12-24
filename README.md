@@ -20,6 +20,25 @@ Use Bash, curl, sudo, a public IPv4 and Docker with the Compose v2 plugin. On ap
 curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo bash
 ~~~
 
+### Iran mode (fastest Ubuntu & Docker mirrors)
+
+On servers inside Iran, pass `--iran` (or set `TISCORD_IRAN=1`, or answer **y** at the interactive prompt) to benchmark domestic mirrors in parallel and automatically configure the fastest working ones:
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo TISCORD_IRAN=1 bash
+~~~
+
+To only benchmark and apply mirrors without running a full installation:
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo bash -s -- --mirrors-only
+~~~
+
+- **Ubuntu apt mirrors:** Benchmarks each candidate by downloading the actual `dists/<codename>/Release` file over HTTP (not just ICMP ping), checks whether `<codename>-security` is available, backs up the existing source file to `.tiscord.bak`, and retries the next fastest mirror if `apt-get update` fails. Supports both Ubuntu 24.04+ `ubuntu.sources` and legacy `sources.list`, and skips ARM (`ports.ubuntu.com`) hosts automatically.
+- **Docker Hub mirrors:** Probes each candidate's `/v2/` endpoint (accepting HTTP 200/401 and rejecting HTML/error pages), safely merges the top 3 fastest mirrors into `/etc/docker/daemon.json` without removing existing settings, and rolls back if Docker fails to restart.
+- Override candidate lists anytime with `TISCORD_UBUNTU_MIRRORS` and `TISCORD_DOCKER_MIRRORS` (space-separated), or disable colors and spinners with `NO_COLOR=1`.
+- Docker `registry-mirrors` accelerates Docker Hub images (`caddy`, `livekit`, `alpine`). Application images on `ghcr.io` are pulled directly and can be overridden with `TISCORD_IMAGE` / `TISCORD_WEB_IMAGE`.
+
 Press Enter for EZ, leave the hostname blank for automatic sslip.io names or point two DNS-only records at the host, for example chat.example.org and lk.chat.example.org. For a different media hostname set LIVEKIT_DOMAIN. Use a private terminal for the generated owner password. To review before installing download the script and run `bash install.sh --plan`. To inspect generated Compose files without starting services use `TISCORD_YES=1 TISCORD_DOMAIN=chat.example.org bash install.sh --render "$(mktemp -d)"` and keep that directory private.
 
 | Mode | On this host | Inputs |
